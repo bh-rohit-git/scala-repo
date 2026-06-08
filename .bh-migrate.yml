@@ -1,0 +1,21 @@
+include:
+  - src/main/scala/**/*.scala
+  - build.sbt
+exclude:
+  - "**/legacy/**"
+  - "**/.git/**"
+  - "**/migrated/**"
+  - "**/.venv/**"
+
+platform: gcp-dataproc
+target_format: spark-plain
+
+quality:
+  lint:
+    auto_fix: true
+  build:
+    mode: compile
+    fail_on_error: false
+
+validation:
+  data_dir: data
