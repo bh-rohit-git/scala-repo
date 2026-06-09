@@ -1,4 +1,5 @@
 package com.acme
+import lib.migrate.MigrationConfig
 
 import org.apache.spark.sql.SparkSession
 
@@ -16,10 +17,11 @@ import org.apache.spark.sql.SparkSession
  */
 object RawIngestionJob {
 
-  private val DefaultInputUri = "dbfs:/data/sales.csv"
-  private val DefaultOutputUri = "dbfs:/delta/raw/sales"
+  private val DefaultInputUri = config.path("sales.input")
+  private val DefaultOutputUri = config.path("paths.auto.1")
 
   def main(args: Array[String]): Unit = {
+    val config = MigrationConfig.load()
     val cli = parseArgs(args)
     val inputUri = cli
       .get("input-uri")
@@ -30,7 +32,7 @@ object RawIngestionJob {
       .orElse(sys.env.get("RAW_INGESTION_OUTPUT_URI"))
       .getOrElse(DefaultOutputUri)
 
-    val spark = SparkSession.builder().appName("RawIngestionJob").getOrCreate()
+    val spark = SparkSession.builder().config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension").config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog").appName("RawIngestionJob").getOrCreate()
 
     val raw = spark.read
       .option("header", true)
